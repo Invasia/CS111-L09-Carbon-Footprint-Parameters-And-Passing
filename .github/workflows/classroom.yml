@@ -1,0 +1,29 @@
+name: Autograding Tests
+'on':
+- push
+- repository_dispatch
+permissions:
+  checks: write
+  actions: read
+  contents: read
+jobs:
+  run-autograding-tests:
+    runs-on: ubuntu-latest
+    if: github.actor != 'github-classroom[bot]'
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+    - name: Carbon Footprint Test
+      id: carbon-footprint-test
+      uses: classroom-resources/autograding-command-grader@v1
+      with:
+        test-name: Carbon Footprint Test
+        setup-command: ''
+        command: ".github/test/test.sh"
+        timeout: 10
+    - name: Autograding Reporter
+      uses: classroom-resources/autograding-grading-reporter@v1
+      env:
+        CARBON-FOOTPRINT-TEST_RESULTS: "${{steps.carbon-footprint-test.outputs.result}}"
+      with:
+        runners: carbon-footprint-test
